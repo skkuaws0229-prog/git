@@ -3,3 +3,4 @@ github-publish/
 *.mp4
 *.mov
 .DS_Store
+_tmp.py
