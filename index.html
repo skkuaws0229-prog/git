@@ -1,13 +1,1827 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>git practice</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>홍주영 · AI Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Pretendard:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root {
+  /* Color — Black & White */
+  --bg:           #FAFAFA;
+  --surface:      #FFFFFF;
+  --primary:      #000000;
+  --secondary:    #767676;
+  --border:       #D4D4D4;
+  --accent:       #000000;
+  --accent-light: rgba(0,0,0,0.06);
+  --accent-bg:    #F5F5F5;
+  --success:      #555555;
+  --warning:      #555555;
+  --code-bg:      #F5F5F5;
+
+  /* Typography */
+  --font-ko:      'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --font-en:      'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono:    'Geist Mono', 'SF Mono', 'Fira Code', monospace;
+
+  /* Type Scale */
+  --display:  clamp(44px, 7vw, 96px);
+  --h1:       48px;
+  --h2:       36px;
+  --h3:       24px;
+  --body-lg:  18px;
+  --body:     16px;
+  --caption:  13px;
+
+  /* Spacing */
+  --s1:  4px;
+  --s2:  8px;
+  --s3:  12px;
+  --s4:  16px;
+  --s6:  24px;
+  --s8:  32px;
+  --s12: 48px;
+  --s16: 64px;
+  --s24: 96px;
+  --s32: 128px;
+
+  /* Radius */
+  --r-sm:  6px;
+  --r-md:  12px;
+  --r-lg:  20px;
+
+  /* Layout */
+  --max-width:  1280px;
+  --gutter:     24px;
+  --margin-mobile: 20px;
+
+  /* Animation */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast:   180ms;
+  --dur-med:    280ms;
+  --dur-slow:   500ms;
+}
+
+/* ============================================================
+   RESET
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-ko);
+  background: var(--bg);
+  color: var(--primary);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--secondary); }
+
+/* Text selection */
+::selection { background: var(--accent); color: white; }
+
+/* Focus */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.wrap {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.container {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s8);
+}
+
+@media (min-width: 768px) {
+  .container { grid-template-columns: repeat(8, 1fr); }
+}
+
+/* ============================================================
+   UTILITY
+   ============================================================ */
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(250,250,250,0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: var(--s3) var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+}
+
+.nav-logo {
+  font-family: var(--font-en);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--primary);
+  text-decoration: none;
+  letter-spacing: -0.3px;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.nav-logo-accent {
+  width: 8px; height: 8px;
+  background: var(--primary);
+  border-radius: 50%;
+  flex: 0 0 8px;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  list-style: none;
+}
+
+.nav-links a {
+  font-family: var(--font-en);
+  font-size: var(--caption);
+  font-weight: 500;
+  color: var(--secondary);
+  text-decoration: none;
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r-sm);
+  transition: color var(--dur-fast), background var(--dur-fast);
+}
+
+.nav-links a:hover,
+.nav-links a:focus {
+  color: var(--primary);
+  background: var(--accent-light);
+}
+
+.nav-links a.active {
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.nav-cta {
+  font-family: var(--font-en);
+  font-size: var(--caption);
+  font-weight: 600;
+  color: white;
+  background: var(--accent);
+  padding: var(--s2) var(--s4);
+  border-radius: var(--r-sm);
+  text-decoration: none;
+  transition: opacity var(--dur-fast), transform var(--dur-fast);
+  border: none;
+  cursor: pointer;
+}
+
+.nav-cta:hover { opacity: 0.88; transform: translateY(-1px); }
+.nav-cta:active { transform: translateY(0); }
+
+@media (max-width: 640px) {
+  .nav-links { display: none; }
+}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero {
+  padding: var(--s24) 0 var(--s16);
+  border-bottom: 1px solid var(--border);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s12);
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  .hero-grid { grid-template-columns: 1fr; }
+}
+
+.hero-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s3);
+  font-family: var(--font-en);
+  font-size: var(--caption);
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-bg);
+  padding: var(--s2) var(--s4);
+  border-radius: var(--r-sm);
+  letter-spacing: 0.3px;
+  width: fit-content;
+}
+
+.hero-eyebrow-dot {
+  width: 6px; height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  flex: 0 0 6px;
+  animation: pulse-dot 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.5; transform: scale(0.75); }
+}
+
+.hero-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.hero-name-ko {
+  font-family: var(--font-ko);
+  font-size: var(--display);
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: -2px;
+  line-height: 1;
+}
+
+.hero-name-en {
+  font-family: var(--font-en);
+  font-size: var(--h3);
+  font-weight: 500;
+  color: var(--secondary);
+  letter-spacing: 1.5px;
+}
+
+.hero-tagline {
+  font-size: var(--body-lg);
+  color: var(--primary);
+  line-height: 1.65;
+  max-width: 520px;
+}
+
+.hero-tagline strong {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.hero-divider {
+  width: 48px;
+  height: 3px;
+  background: var(--accent);
+  border-radius: 2px;
+  margin: var(--s2) 0;
+}
+
+.hero-cta {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  flex-wrap: wrap;
+}
+
+.btn {
+  font-family: var(--font-en);
+  font-size: var(--body);
+  font-weight: 600;
+  padding: var(--s3) var(--s6);
+  border-radius: var(--r-sm);
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  transition: opacity var(--dur-fast), transform var(--dur-fast), background var(--dur-fast), color var(--dur-fast);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: white;
+}
+.btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--primary);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { background: var(--border); }
+
+.btn-arrow {
+  transition: transform var(--dur-fast);
+}
+.btn:hover .btn-arrow { transform: translateX(3px); }
+
+.scroll-cue {
+  margin-top: var(--s4);
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-family: var(--font-en);
+  font-size: var(--caption);
+  color: var(--secondary);
+}
+
+.scroll-cue-icon {
+  width: 16px; height: 16px;
+  stroke: var(--secondary);
+  animation: scroll-bounce 2s ease-in-out infinite;
+}
+
+@keyframes scroll-bounce {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(4px); }
+}
+
+/* Hero Visual */
+.hero-visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+
+.hero-visual::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 80%, rgba(36,87,245,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 90% 20%, rgba(36,87,245,0.03) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.hero-visual svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ============================================================
+   SECTION
+   ============================================================ */
+.section {
+  padding: var(--s16) 0;
+}
+
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s6);
+  margin-bottom: var(--s8);
+  flex-wrap: wrap;
+}
+
+.section-num {
+  font-family: var(--font-en);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--secondary);
+  letter-spacing: 2px;
+}
+
+.section-title {
+  font-family: var(--font-ko);
+  font-size: var(--h1);
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: -1.5px;
+  line-height: 1.2;
+}
+
+.section-desc {
+  font-size: var(--caption);
+  color: var(--secondary);
+  max-width: 420px;
+  margin-top: var(--s2);
+  line-height: 1.6;
+}
+
+/* ============================================================
+   ABOUT ME
+   ============================================================ */
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s8);
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  .about-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.about-bio {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: var(--s8) var(--s8);
+}
+
+.about-bio-text {
+  font-size: var(--body-lg);
+  color: var(--primary);
+  line-height: 1.75;
+}
+
+.about-bio-text p + p { margin-top: var(--s4); }
+
+.about-focus {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: var(--s8) var(--s8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+}
+
+.about-focus-title {
+  font-family: var(--font-en);
+  font-size: var(--caption);
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.about-focus-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.about-focus-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+}
+
+.about-focus-item-dot {
+  width: 8px; height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+  margin-top: 7px;
+  flex: 0 0 8px;
+}
+
+.about-focus-item-text strong {
+  display: block;
+  font-size: var(--body);
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 2px;
+}
+
+.about-focus-item-text span {
+  font-size: var(--caption);
+  color: var(--secondary);
+  line-height: 1.5;
+}
+
+/* ============================================================
+   EXPERIENCE
+   ============================================================ */
+.experience-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s8);
+}
+
+@media (min-width: 768px) {
+  .experience-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.exp-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: var(--s8) var(--s8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+  transition: box-shadow var(--dur-med), border-color var(--dur-med);
+}
+
+.exp-card:hover {
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  border-color: var(--accent);
+}
+
+.exp-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s4);
+}
+
+.exp-card-icon {
+  width: 44px; height: 44px;
+  border-radius: var(--r-md);
+  background: var(--accent-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  color: var(--accent);
+}
+
+.exp-card-title-block { flex: 1; }
+.exp-card-num {
+  font-family: var(--font-en);
+  font-size: var(--caption);
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.exp-card-name {
+  font-family: var(--font-ko);
+  font-size: var(--h3);
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: -0.5px;
+  margin-top: var(--s1);
+}
+
+.exp-framework {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-top: 1px solid var(--border);
+  margin-top: var(--s2);
+}
+
+.framework-row {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: var(--s4);
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--body);
+}
+
+.framework-row:last-child { border-bottom: none; }
+
+.framework-label {
+  font-family: var(--font-en);
+  font-size: var(--caption);
+  font-weight: 600;
+  color: var(--secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding-top: 2px;
+}
+
+.framework-content {
+  color: var(--primary);
+  line-height: 1.55;
+}
+
+.framework-content strong {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* ============================================================
+   WORKFLOW
+   ============================================================ */
+.workflow {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: var(--s8) var(--s8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+}
+
+.workflow-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s4);
+  flex-wrap: wrap;
+}
+
+.workflow-title-block { flex: 1; }
+.workflow-title {
+  font-family: var(--font-ko);
+  font-size: var(--h2);
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: -0.5px;
+}
+.workflow-sub {
+  font-size: var(--body);
+  color: var(--secondary);
+  margin-top: var(--s2);
+  line-height: 1.6;
+}
+
+.workflow-controls {
+  display: flex;
+  gap: var(--s2);
+  flex-shrink: 0;
+}
+
+.workflow-btn {
+  font-family: var(--font-en);
+  font-size: var(--caption);
+  font-weight: 600;
+  padding: var(--s2) var(--s4);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--primary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
+}
+
+.workflow-btn:hover,
+.workflow-btn:focus {
+  background: var(--bg);
+  border-color: var(--accent);
+  color: var(--accent);
+  outline: none;
+}
+
+.workflow-btn.active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+.workflow-btn.active:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.workflow-btn-icon {
+  width: 14px; height: 14px;
+  stroke: currentColor;
+}
+
+.workflow-stage {
+  position: relative;
+  background: var(--bg);
+  border-radius: var(--r-lg);
+  min-height: 420px;
+  overflow: hidden;
+}
+
+.workflow-stage svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.workflow-detail {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: var(--s6) var(--s8);
+  display: none;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.workflow-detail.visible { display: flex; }
+
+.workflow-detail-title {
+  font-family: var(--font-en);
+  font-size: var(--h3);
+  font-weight: 800;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.workflow-detail-icon {
+  width: 20px; height: 20px;
+  color: var(--accent);
+  flex: 0 0 20px;
+}
+
+.workflow-detail-desc {
+  font-size: var(--body-lg);
+  color: var(--primary);
+  line-height: 1.7;
+}
+
+.workflow-detail-io {
+  border-top: 1px solid var(--border);
+  padding-top: var(--s4);
+}
+
+.workflow-detail-io-title {
+  font-family: var(--font-en);
+  font-size: var(--caption);
+  font-weight: 600;
+  color: var(--secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: var(--s2);
+}
+
+.workflow-detail-io-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.workflow-detail-io-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  font-size: var(--body);
+  color: var(--primary);
+}
+
+.workflow-detail-io-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  margin-top: 7px;
+  flex: 0 0 6px;
+}
+
+.workflow-detail-io-dot.input  { background: var(--accent); }
+.workflow-detail-io-dot.output { background: var(--success); }
+
+/* ============================================================
+   PRODUCT VISION
+   ============================================================ */
+.product {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.product-header {
+  padding: var(--s8) var(--s8);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s4);
+  flex-wrap: wrap;
+}
+
+.product-title-block { flex: 1; }
+.product-title {
+  font-family: var(--font-ko);
+  font-size: var(--h2);
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: -0.5px;
+}
+.product-sub {
+  font-size: var(--body);
+  color: var(--secondary);
+  margin-top: var(--s2);
+  line-height: 1.6;
+}
+
+.product-disclaimer {
+  font-family: var(--font-en);
+  font-size: var(--caption);
+  color: var(--secondary);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r-sm);
+  margin-top: var(--s3);
+}
+
+.product-demo {
+  padding: var(--s6) var(--s6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.demo-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s4);
+}
+
+@media (min-width: 640px) {
+  .demo-layout { grid-template-columns: 1fr 1.2fr; }
+}
+
+.demo-input-panel {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: var(--s5) var(--s5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.demo-panel-label {
+  font-family: var(--font-en);
+  font-size: var(--caption);
+  font-weight: 600;
+  color: var(--secondary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.demo-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.demo-input {
+  width: 100%;
+  font-family: var(--font-ko);
+  font-size: var(--body-lg);
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-md);
+  padding: var(--s3) var(--s6) var(--s3) 44px;
+  outline: none;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+  resize: none;
+}
+
+.demo-input::placeholder { color: var(--secondary); font-weight: 400; }
+.demo-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+.demo-input-icon {
+  position: absolute;
+  left: var(--s4);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px; height: 20px;
+  color: var(--secondary);
+  pointer-events: none;
+}
+
+.demo-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.demo-example-btn {
+  font-family: var(--font-ko);
+  font-size: var(--body);
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: var(--s2) var(--s4);
+  cursor: pointer;
+  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
+}
+
+.demo-example-btn:hover {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.demo-example-btn:active { transform: scale(0.97); }
+
+.demo-result-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: var(--s6) var(--s6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  min-height: 320px;
+}
+
+.demo-result-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s3);
+  height: 100%;
+  color: var(--secondary);
+  text-align: center;
+}
+
+.demo-result-icon {
+  width: 40px; height: 40px;
+  color: var(--border);
+}
+
+.demo-result-hint {
+  font-size: var(--body);
+  line-height: 1.5;
+}
+
+.demo-result-content {
+  display: none;
+  flex-direction: column;
+  gap: var(--s4);
+  animation: fade-slide-up var(--dur-slow) var(--ease-out) both;
+}
+
+.demo-result-content.visible { display: flex; }
+
+@keyframes fade-slide-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.demo-result-header {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding-bottom: var(--s3);
+  border-bottom: 1px solid var(--border);
+}
+
+.demo-result-tag {
+  font-family: var(--font-en);
+  font-size: var(--caption);
+  font-weight: 700;
+  color: white;
+  background: var(--success);
+  padding: var(--s1) var(--s3);
+  border-radius: var(--r-sm);
+  letter-spacing: 0.3px;
+}
+
+.demo-result-name {
+  font-size: var(--h3);
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: -0.5px;
+}
+
+.demo-result-summary {
+  font-size: var(--body-lg);
+  color: var(--secondary);
+  line-height: 1.65;
+  padding: var(--s3) 0;
+}
+
+/* Insurance detail blocks */
+.ins-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.ins-block {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: var(--s4) var(--s5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.ins-block-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+}
+
+.ins-block-icon {
+  width: 28px; height: 28px;
+  color: var(--accent);
+  flex: 0 0 28px;
+  margin-top: 2px;
+}
+
+.ins-block-title {
+  font-size: var(--body);
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: var(--s1);
+  letter-spacing: -0.2px;
+}
+
+.ins-block-content {
+  font-size: var(--caption);
+  color: var(--secondary);
+  line-height: 1.6;
+}
+
+.ins-block-content strong { color: var(--primary); }
+
+.ins-amount {
+  font-family: var(--font-en);
+  font-size: var(--body-lg);
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: -0.3px;
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.footer {
+  border-top: 1px solid var(--border);
+  padding: var(--s8) 0 var(--s16);
+}
+
+.footer-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+  align-items: center;
+  text-align: center;
+}
+
+@media (min-width: 640px) {
+  .footer-grid { flex-direction: row; justify-content: space-between; align-items: flex-start; text-align: left; }
+}
+
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.footer-name {
+  font-family: var(--font-ko);
+  font-size: var(--h3);
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: -0.5px;
+}
+
+.footer-tagline {
+  font-size: var(--body);
+  color: var(--secondary);
+  line-height: 1.6;
+  max-width: 360px;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s6);
+}
+
+.footer-links a {
+  font-family: var(--font-en);
+  font-size: var(--caption);
+  color: var(--secondary);
+  text-decoration: none;
+  transition: color var(--dur-fast);
+}
+.footer-links a:hover { color: var(--primary); }
+
+.footer-bottom {
+  font-family: var(--font-en);
+  font-size: var(--caption);
+  color: var(--secondary);
+  border-top: 1px solid var(--border);
+  padding-top: var(--s4);
+  width: 100%;
+}
+
+/* ============================================================
+   SCROLL REVEAL
+   ============================================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ============================================================
+   RESPONSIVE — 8 BREAKPOINTS
+   ============================================================ */
+/* 360px */
+@media (max-width: 360px) {
+  .hero-name-ko { font-size: 40px; }
+  .hero-tagline { font-size: var(--body); }
+  .section-title { font-size: var(--h2); }
+  .exp-card-name { font-size: var(--h3); }
+}
+
+/* 390px ~ 430px handled by overlapping */
+
+/* 768px */
+@media (min-width: 768px) {
+  .hero-title-block { gap: var(--s4); }
+  .workflow-controls { gap: var(--s3); }
+}
+
+/* 1024px */
+@media (min-width: 1024px) {
+  .hero-visual { min-height: 440px; }
+  .experience-grid { gap: var(--s12); }
+}
+
+/* 1280px ~ 1440px */
+@media (min-width: 1280px) {
+  :root { --gutter: 32px; }
+}
+
+/* 1920px */
+@media (min-width: 1920px) {
+  :root {
+    --display: clamp(56px, 6vw, 112px);
+    --h2: 44px;
+  }
+  body { font-size: 17px; }
+}
+
+/* prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+  .hero-eyebrow-dot { animation: none; }
+  .scroll-cue-icon { animation: none; }
+}
+</style>
 </head>
 <body>
-  <h1>git practice</h1>
-  <p>GitHub에 올린 첫 웹 페이지예요.</p>
+
+<!-- NAVIGATION -->
+<nav class="nav" aria-label="주요 섹션">
+  <div class="nav-inner">
+    <a href="#top" class="nav-logo">
+      <span class="nav-logo-accent" aria-hidden="true"></span>
+      홍주영
+    </a>
+    <ul class="nav-links" role="list">
+      <li><a href="#about">소개</a></li>
+      <li><a href="#ai-want">AI 활용</a></li>
+      <li><a href="#product">프로덕트</a></li>
+    </ul>
+    <a href="#contact" class="nav-cta">연락하기</a>
+  </div>
+</nav>
+
+<main id="top">
+
+<!-- HERO -->
+<section class="hero" aria-labelledby="hero-name">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div class="hero-content">
+        <span class="hero-eyebrow">
+          <span class="hero-eyebrow-dot" aria-hidden="true"></span>
+          AI ENGINEER · AVAILABLE FOR WORK
+        </span>
+        <div class="hero-title-block">
+          <h1 id="hero-name" class="hero-name-ko">홍주영</h1>
+        </div>
+        <div class="hero-cta">
+          <a href="#about" class="btn btn-primary">
+            주요 경험 보기
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </a>
+          <a href="#product" class="btn btn-ghost">
+            프로덕트 비전
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT ME -->
+<section class="section" id="about" aria-labelledby="about-title">
+  <div class="wrap">
+    <div class="section-header">
+      <div>
+        <span class="section-num">01</span>
+        <h2 class="section-title" id="about-title">About Me</h2>
+      </div>
+      <p class="section-desc">
+        AI를 이용해서 해보고싶은일
+      </p>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-bio">
+        <div class="about-bio-text">
+          <p>
+            <strong style="font-size: 1.3em;">생명공학</strong>
+          </p>
+          <p style="color: var(--secondary); font-size: var(--caption); letter-spacing: 1px; text-transform: uppercase;">FOCUS AREA</p>
+          <p><strong>RAG 최적화</strong><br><span>검색 파이프라인 설계, 문서 검색 정확도 개선, 답변 품질 평가</span></p>
+          <p><strong>AI Assistance 프로젝트</strong><br><span>AI 기반 업무 보조 시스템 설계·구축, 사용자 중심 AI 인터페이스</span></p>
+          <p><strong>헬스케어 AWS Cloud</strong><br><span>클라우드 기반 헬스케어 AI 시스템, AWS 인프라 설계·운영</span></p>
+        </div>
+      </div>
+
+      
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI 활용하고 싶은 것 -->
+<section class="section" id="ai-want" aria-labelledby="ai-title">
+  <div class="wrap">
+    <div class="section-header">
+      <div>
+        <span class="section-num">02</span>
+        <h2 class="section-title" id="ai-title">AI 활용하고 싶은 것</h2>
+      </div>
+      <p class="section-desc">
+        마이크로바이옴 기반 질병 조기발견에 AI를 활용해보고 싶습니다.
+      </p>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-bio">
+        <div class="about-bio-text">
+          <p>
+            <strong>마이크로바이옴</strong>
+          </p>
+          <p>
+            마이크로바이옴 데이터를 활용해 질병을 조기에 발견하는 서비스를 구상하고 있습니다.
+          </p>
+          <p style="color: var(--secondary); font-size: var(--caption); letter-spacing: 1px; text-transform: uppercase;">FOCUS</p>
+          <p><strong>질병 조기발견</strong><br><span>마이크로바이옴 분석으로 질병 신호를 조기에 탐지</span></p>
+          <p><strong>AI 활용 분석·진단</strong><br><span>AI 기반 마이크로바이옴 데이터 해석 및 진단 보조</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+<!-- 만들어 보고 싶은 앱 -->
+<section class="section" id="product" aria-labelledby="prod-title">
+  <div class="wrap">
+    <div class="section-header">
+      <div>
+        <span class="section-num">03</span>
+        <h2 class="section-title" id="prod-title">만들어 보고 싶은 앱</h2>
+      </div>
+      <p class="section-desc">
+        보험 보장 분석 서비스
+      </p>
+    </div>
+
+    <div class="product">
+      <div class="product-header">
+        <div class="product-title-block">
+          <h3 class="product-title">보험 보장 분석 서비스</h3>
+          <p class="product-sub">
+            질병을 입력하면 가입 보험을 분석해, 받을 수 있는 보장과 예상 금액,
+            필요한 서류까지 안내합니다.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="footer" id="contact">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-name">홍주영</div>
+      </div>
+      <div class="footer-links">
+        <a href="#about">소개</a>
+        <a href="#ai-want">AI 활용</a>
+        <a href="#product">프로덕트</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © 2026 HONG JU-YEONG · AI Engineer · LLMOps · Agentic AI · AI Transformation
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   SCROLL REVEAL
+   ============================================================ */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      revealObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+/* ============================================================
+   WORKFLOW DATA
+   ============================================================ */
+const workflowData = [
+  {
+    id: 'monitoring',
+    x: 120, y: 90, w: 120, h: 90,
+    title: '논문·모델 모니터링',
+    desc: 'ArXiv API, Hugging Face 일일 다운로드 순위, GitHub 트렌딩 리포지토리를 주기적으로 확인해 신규 논문과 모델 업데이트를 감지합니다.',
+    inputs:  ['ArXiv API 응답', 'Hugging Face 다운로드 순위', 'GitHub 트렌딩'],
+    outputs: ['신규 논문 감지 이벤트', '모델 업데이트 알림', '변경 감지 로그']
+  },
+  {
+    id: 'hf-verify',
+    x: 300, y: 90, w: 120, h: 90,
+    title: 'Hugging Face 모델 확인',
+    desc: '감지된 모델 멘션을 Hugging Face에서 확인합니다. 패키지 호환성, 라이선스, 예제 코드 존재 여부를 검증한 뒤 예약 대상으로 등록합니다.',
+    inputs:  ['모델 멘션', '감지 이벤트'],
+    outputs: ['검증 완료 모델', '예약 등록 완료', '검토 결과']
+  },
+  {
+    id: 'github-actions',
+    x: 120, y: 240, w: 120, h: 90,
+    title: 'GitHub Actions CI',
+    desc: '예약된 모델을 대상으로 GitHub Actions CI 파이프라인을 실행합니다. 예제 코드 실행, 패키지 빌드, 테스트 결과 수집을 자동으로 수행합니다.',
+    inputs:  ['검증 완료 모델 멘션', '커밋 트리거', '스케줄 트리거(cron)'],
+    outputs: ['빌드 아티팩트', '테스트 결과 리포트', '모델 패키지']
+  },
+  {
+    id: 'build-deploy',
+    x: 300, y: 240, w: 120, h: 90,
+    title: '빌드 및 배포',
+    desc: 'CI가 성공 완료되면 모델 패키지를 빌드하고, 문서와 예제 코드를 업데이트하고, 필요시 재학습 파이프라인이나 배포 대상을 갱신합니다.',
+    inputs:  ['CI 성공 결과', '빌드 아티팩트', '테스트 리포트'],
+    outputs: ['업데이트 완료 패키지', '문서 갱신', '배포 결과']
+  }
+];
+
+/* ============================================================
+   WORKFLOW SVG
+   ============================================================ */
+function buildWorkflowSVG() {
+  const stage = document.getElementById('workflow-svg-stage');
+  const W = stage.clientWidth || 640;
+  const H = stage.clientHeight || 420;
+  const gap = 36;
+  const arrow = `<line x1="X1" y1="Y1" x2="X2" y2="Y2" stroke="#D4D4D4" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+
+  let nodes = '';
+  let arrows = '';
+
+  const iconPaths = {
+    monitoring: 'M4 21l4-16M12 11l-3-9M17 11l3-9M9 21V9M15 21V9',
+    'hf-verify': 'M12 2a7 7 0 0 1 7 7c0 2.4-1.2 4.5-3 5.8a6.5 6.5 0 0 1-2.5-.4 7 7 0 1 0-5.3 8.3A5.1 5.1 0 0 1 12 22a6.5 6.5 0 0 1-1.5-11.2M12 2v4M9 7h6',
+    'github-actions': 'M12 2v20M4 12h16M9 12h6',
+    'build-deploy': 'M12 2l7 7-7 7-7-7 7-7zM12 18c2.2 0 4-1.8 4-4M8 18c-2.2 0-4-1.8-4-4'
+  };
+
+  workflowData.forEach((n, i) => {
+    const iconPath = iconPaths[n.id] || '';
+    nodes += `
+      <g class="wf-node" data-id="${n.id}" data-index="${i}"
+         transform="translate(${n.x}, ${n.y})"
+         style="cursor:pointer" role="button" tabindex="0"
+         aria-label="${n.title} 단계 상세">
+        <rect x="0" y="0" width="${n.w}" height="${n.h}" rx="12" fill="#FFFFFF" stroke="#D4D4D4" stroke-width="1.5"/>
+        <rect x="0" y="0" width="${n.w}" height="4" rx="12" fill="#000000" opacity="0.9"/>
+        <svg x="${n.w/2 - 11}" y="16" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="${iconPath}"/>
+        </svg>
+        <text x="${n.w/2}" y="52" text-anchor="middle" font-family="Pretendard,sans-serif" font-size="13" font-weight="800" fill="#151515">${n.title}</text>
+      </g>`;
+  });
+
+  // Arrows: step1 -> step2 (top row), step3 -> step4 (bottom row), step2 -> step3 (right vertical), step1 -> step3 (left vertical)
+  arrows += arrow.replace('X1', workflowData[0].x + workflowData[0].w).replace('Y1', workflowData[0].y + workflowData[0].h/2).replace('X2', workflowData[1].x).replace('Y2', workflowData[1].y + workflowData[1].h/2);
+  arrows += arrow.replace('X1', workflowData[1].x + workflowData[1].w).replace('Y1', workflowData[1].y + workflowData[1].h/2).replace('X2', workflowData[2].x + workflowData[2].w).replace('Y2', workflowData[2].y + workflowData[2].h/2);
+  arrows += arrow.replace('X1', workflowData[2].x + workflowData[2].w).replace('Y1', workflowData[2].y + workflowData[2].h/2).replace('X2', workflowData[3].x).replace('Y2', workflowData[3].y + workflowData[3].h/2);
+  arrows += arrow.replace('X1', workflowData[0].x + workflowData[0].w/2).replace('Y1', workflowData[0].y + workflowData[0].h).replace('X2', workflowData[2].x + workflowData[2].w/2).replace('Y2', workflowData[2].y);
+
+  const animRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  animRect.setAttribute('x', 0);
+  animRect.setAttribute('y', 0);
+  animRect.setAttribute('width', 6);
+  animRect.setAttribute('height', 14);
+  animRect.setAttribute('rx', 3);
+  animRect.setAttribute('fill', '#000000');
+  animRect.setAttribute('opacity', '0');
+  animRect.setAttribute('class', 'wf-anim-marker');
+  animRect.setAttribute('aria-hidden', 'true');
+
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="논문·모델 감지부터 빌드·배포까지의 자동화 워크플로우 다이어그램">
+    <defs>
+      <filter id="wf-shadow" x="-10%" y="-10%" width="130%" height="130%">
+        <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#151515" flood-opacity="0.08"/>
+      </filter>
+    </defs>
+    <rect width="${W}" height="${H}" fill="transparent"/>
+    ${arrows}
+    ${nodes}
+    ${animRect.outerHTML}
+  </svg>`;
+}
+
+/* ============================================================
+   WORKFLOW INTERACTION
+   ============================================================ */
+let wfAnimTimer = null;
+let wfAnimRunning = false;
+
+function showWorkflowDetail(nodeId) {
+  const data = workflowData.find(n => n.id === nodeId);
+  if (!data) return;
+
+  document.querySelectorAll('.wf-node').forEach(n => {
+    n.style.filter = n.getAttribute('data-id') === nodeId ? 'none' : 'brightness(0.6) saturate(0.3)';
+    n.setAttribute('stroke', n.getAttribute('data-id') === nodeId ? '#000000' : '#D4D4D4');
+  });
+
+  document.getElementById('wf-detail').classList.add('visible');
+  document.getElementById('wf-detail-title').textContent = data.title;
+  document.getElementById('wf-detail-desc').textContent = data.desc;
+
+  const inputList = document.getElementById('wf-detail-input');
+  const outputList = document.getElementById('wf-detail-output');
+  inputList.innerHTML = '';
+  outputList.innerHTML = '';
+
+  data.inputs.forEach(inp => {
+    const item = document.createElement('div');
+    item.className = 'workflow-detail-io-item';
+    item.innerHTML = `<span class="workflow-detail-io-dot input" aria-hidden="true"></span><span>${inp}</span>`;
+    inputList.appendChild(item);
+  });
+  data.outputs.forEach(out => {
+    const item = document.createElement('div');
+    item.className = 'workflow-detail-io-item';
+    item.innerHTML = `<span class="workflow-detail-io-dot output" aria-hidden="true"></span><span>${out}</span>`;
+    outputList.appendChild(item);
+  });
+}
+
+function resetWorkflowDetail() {
+  document.querySelectorAll('.wf-node').forEach(n => {
+    n.style.filter = 'none';
+    n.setAttribute('stroke', '#D4D4D4');
+  });
+  document.getElementById('wf-detail').classList.remove('visible');
+}
+
+function playWorkflow() {
+  if (wfAnimRunning) return;
+  wfAnimRunning = true;
+
+  const stage = document.getElementById('workflow-svg-stage');
+  const animMarker = stage.querySelector('.wf-anim-marker');
+  const nodes = stage.querySelectorAll('.wf-node');
+  const order = ['monitoring', 'hf-verify', 'github-actions', 'build-deploy'];
+  let idx = 0;
+
+  showWorkflowDetail(order[idx]);
+
+  wfAnimTimer = setInterval(() => {
+    animMarker.setAttribute('opacity', '1');
+    const target = nodes[idx];
+    const rect = target.getBoundingClientRect();
+    const stageRect = stage.getBoundingClientRect();
+    animMarker.setAttribute('x', rect.left - stageRect.left + target.clientWidth / 2 - 3);
+    animMarker.setAttribute('y', rect.top - stageRect.top + 8);
+    animMarker.setAttribute('opacity', '0.9');
+
+    setTimeout(() => { animMarker.setAttribute('opacity', '0'); }, 800);
+
+    idx++;
+    if (idx < order.length) {
+      showWorkflowDetail(order[idx]);
+    } else {
+      clearInterval(wfAnimTimer);
+      wfAnimRunning = false;
+      resetWorkflowDetail();
+    }
+  }, 900);
+}
+
+function initWorkflow() {
+  const stage = document.getElementById('workflow-svg-stage');
+  stage.innerHTML = buildWorkflowSVG();
+
+  stage.querySelectorAll('.wf-node').forEach(node => {
+    node.addEventListener('click', () => {
+      if (wfAnimRunning) {
+        clearInterval(wfAnimTimer);
+        wfAnimRunning = false;
+      }
+      showWorkflowDetail(node.getAttribute('data-id'));
+    });
+    node.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        node.click();
+      };
+    });
+  });
+
+  document.getElementById('wf-play').addEventListener('click', playWorkflow);
+  document.getElementById('wf-reset').addEventListener('click', () => {
+    if (wfAnimRunning) {
+      clearInterval(wfAnimTimer);
+      wfAnimRunning = false;
+    }
+    resetWorkflowDetail();
+  });
+}
+
+/* ============================================================
+   PRODUCT DEMO
+   ============================================================ */
+const demoSymptoms = {
+  '위염': {
+    name: '위염',
+    summary: '위염은 소화기 질환 특약 또는 일반 질병 수술비·입원비 보장 검토 대상이 될 수 있습니다. 가입하신 특약 구성에 따라 보장 여부와 금액이 달라집니다.',
+    blocks: [
+      {
+        icon: 'M9 12h6M12 9v6M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+        title: '관련 특약',
+        content: '소화기 질환 수술비 특약, 일반 질병 입원비 특약, 실손의료비 특약에서 보장 가능성이 있습니다.< strong>확인 필요:</strong> 가입하신 약관상 "위염"이 보장 대상 질병에 포함되는지 확인하세요.'
+      },
+      {
+        icon: 'M12 2v20M4 12h16M9 12h6M12 9v6M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+        title: '보장 가능성',
+        content: '내시경 검사 결과 위염으로 확진된 경우, 수술비 특약은 수술 수행 시, 입원비 특약은 입원 시 보장됩니다. <strong>외래 치료만 받은 경우</strong> 입원비·수술비 보장은 적용되지 않을 수 있습니다.'
+      },
+      {
+        icon: 'M12 6v12M9 12h6M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+        title: '예상 보험금 산정 조건',
+        content: '<strong>실손의료비:</strong> 실제 부담한 의료비 기준 보상(자기부담금 제외).<br><strong>입원비:</strong> 1일당 가입 금액 × 입원 일수.<br><strong>수술비:</strong> 수술 1회당 정액 지급.<br>※ 약관상 지급 사유와 면책 기간을 확인하세요.'
+      },
+      {
+        icon: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M10 13l-2 2 2 2M14 13l2 2-2 2',
+        title: '필요한 청구 서류',
+        content: '진단서(질병명·진단일 포함), 진료비 영수증, 진료비 세부내역서, 입퇴원 확인서(입원 시), 수술 확인서(수술 시), 신분증 사본, 통장 사본, 보험금 청구서.'
+      },
+      {
+        icon: 'M12 9v4M12 17h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',
+        title: '추가 확인 사항',
+        content: '① 가입 시점 이전에 진단받은 질병은 보장 대상에서 제외될 수 있습니다(고지의무).<br>② 면책 기간(보통 90일)이 지나지 않았는지 확인하세요.<br>③ 보장 한도, 갱신 조건, 특약 소멸 여부를 약관에서 확인하세요.'
+      }
+    ]
+  },
+  '두통': {
+    name: '두통',
+    summary: '두통은 원인에 따라 보장 범위가 크게 달라집니다. 긴장성 두통은 일반적 보장 대상이 아닐 수 있고, 특정 질환(뇌질환 등)으로 인한 두통은 진단·입원·수술비 보장 검토 대상이 됩니다.',
+    blocks: [
+      {
+        icon: 'M9 12h6M12 9v6',
+        title: '관련 특약',
+        content: '뇌혈관 질환 진단비 특약, 입원비 특약, 실손의료비 특약에서 보장 가능성이 있습니다.< strong>확인 필요:</strong> 단순 두통 vs. 특정 질환성 두통을 구분하는 진단서가 필요할 수 있습니다.'
+      },
+      {
+        icon: 'M12 2v20M4 12h16',
+        title: '보장 가능성',
+        content: '원인이 밝혀진 두통(예: 뇌출혈, 뇌종양 등)은 진단비·입원비 보장 가능성이 높습니다.< strong>원인이 불분명한 긴장성 두통</strong>은 진단비 보장 대상에서 제외되는 경우가 많습니다.'
+      },
+      {
+        icon: 'M12 6v12M9 12h6',
+        title: '예상 보험금 산정 조건',
+        content: '<strong>진단비:</strong> 특정 질환 확진 시 정액 지급(가입 금액 기준).<br><strong>입원비:</strong> 1일당 가입 금액 × 입원 일수.<br><strong>실손:</strong> 실제 부담한 의료비 기준 보상.<br>※ 진단 확정되는 것이 중요합니다.'
+      },
+      {
+        icon: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6',
+        title: '필요한 청구 서류',
+        content: '진단서(질병명·진단일·원인 명시), 진료비 영수증, 진료비 세부내역서, 입퇴원 확인서(입원 시), 검사 결과지(CT·MRI 등), 신분증 사본, 통장 사본, 보험금 청구서.'
+      },
+      {
+        icon: 'M12 9v4M12 17h.01',
+        title: '추가 확인 사항',
+        content: '① 진단서에 질병코드(ICD 코드)가 포함되어야 지급 판단이 명확해집니다.<br>② 동일 질병 반복 진단 시 지급 횟수 제한을 확인하세요.<br>③ 특약별 진단비 지급 질환 목록을 약관에서 확인하세요.'
+      }
+    ]
+  },
+  '허리 디스크': {
+    name: '허리 디스크(추간판 탈출증)',
+    summary: '허리 디스크는 수술비·입원비·재활 치료비 보장 검토가 가능한 대표적 척추 질환입니다. 수술 여부와 치료 방법에 따라 보장 여부가 달라집니다.',
+    blocks: [
+      {
+        icon: 'M9 12h6M12 9v6M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+        title: '관련 특약',
+        content: '척추·관절 수술비 특약, 일반 질병 수술비 특약, 입원비 특약, 재활 치료 특약, 실손의료비 특약에서 보장 가능성이 있습니다.< strong>확인 필요:</strong> "디스크"가 약관상 보장 질환 목록에 포함되는지 확인하세요.'
+      },
+      {
+        icon: 'M12 2v20M4 12h16M9 12h6M12 9v6',
+        title: '보장 가능성',
+        content: '<strong>수술 시:</strong> 수술비 특약에서 정액 보장 가능성이 높습니다.<br><strong>입원 시:</strong> 입원비 특약 적용 가능합니다.<br><strong>보존 치료만:</strong> 입원·수술 보장은 적용되지 않고, 실손의료보험으로 실제 비용 보상 가능성이 있습니다.'
+      },
+      {
+        icon: 'M12 6v12M9 12h6',
+        title: '예상 보험금 산정 조건',
+        content: '<strong>수술비:</strong> 수술 1회당 정액(가입 금액 기준), 수술 종류에 따라 차등 지급 가능.<br><strong>입원비:</strong> 1일당 가입 금액 × 입원 일수.<br><strong>실손:</strong> 실제 부담한 의료비 기준(자기부담금 제외).<br>※ 치료 방법별 지급 조건이 다릅니다.'
+      },
+      {
+        icon: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6',
+        title: '필요한 청구 서류',
+        content: '진단서(질병명·진단일 포함, "추간판 탈출증" 명시), MRI 등 영상 검사 결과지, 진료비 영수증, 진료비 세부내역서, 입퇴원 확인서(입원 시), 수술 확인서(수술 시), 장애 진단서(후유장애 보장 시), 신분증 사본, 통장 사본, 보험금 청구서.'
+      },
+      {
+        icon: 'M12 9v4M12 17h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',
+        title: '추가 확인 사항',
+        content: '① 수술 정의(절개 수술 vs. 비수술적 시술)에 따라 수술비 지급 여부가 달라질 수 있습니다.<br>② 보존 치료(물리치료, 약물 등)는 실손으로만 보상될 수 있습니다.<br>③ 후유장애가 남은 경우 후유장애 특약 추가 청구가 가능할 수 있습니다.'
+      }
+    ]
+  },
+  '알레르기 비염': {
+    name: '알레르기 비염',
+    summary: '알레르기 비염은 만성 질환으로, 입원·수술 상황은 드물지만 실손의료비를 통한 치료 비용 보상은 가능합니다. 면역 치료나 수술(비중격 등)이 필요한 경우 추가 보장이 검토될 수 있습니다.',
+    blocks: [
+      {
+        icon: 'M9 12h6M12 9v6',
+        title: '관련 특약',
+        content: '실손의료비 특약, 이비인후과 질환 수술비 특약(비중격 수술 등), 입원비 특약에서 보장 가능성이 있습니다.< strong>확인 필요:</strong> 알레르기 비염 치료 중 수술·시술이 포함되는지 확인하세요.'
+      },
+      {
+        icon: 'M12 2v20M4 12h16',
+        title: '보장 가능성',
+        content: '<strong>약물 치료·통원 치료:</strong> 실손의료보험으로 실제 부담한 진료비·약제비 보상 가능성이 있습니다.<br><strong>수술·시술:</strong> 비중격 교정술 등 수술 시 수술비 특약 적용 가능.<br><strong>입원:</strong> 매우 드물지만 입원 시 입원비 특약 적용 가능.'
+      },
+      {
+        icon: 'M12 6v12M9 12h6',
+        title: '예상 보험금 산정 조건',
+        content: '<strong>실손:</strong> 실제 부담한 진료비·약제비 기준(자기부담금 제외, 항목별 공제 확인).<br><strong>수술비:</strong> 수술 1회당 정액 지급.<br><strong>입원비:</strong> 1일당 가입 금액 × 입원 일수.<br>※ 통원 치료는 실손으로만 보상될 수 있습니다.'
+      },
+      {
+        icon: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6',
+        title: '필요한 청구 서류',
+        content: '진단서(질병명·진단일 포함), 진료비 영수증, 진료비 세부내역서, 처방전·약제비 영수증, 입퇴원 확인서(입원 시), 수술 확인서(수술 시), 신분증 사본, 통장 사본, 보험금 청구서.'
+      },
+      {
+        icon: 'M12 9v4M12 17h.01',
+        title: '추가 확인 사항',
+        content: '① 알레르기 비염은 만성 질환이므로, 가입 전 이미 진단받은 경우 고지의무 관련 확인이 필요합니다.<br>② 약제비 보상은 처방전 기준 실제 약제비 기준으로 보상됩니다.<br>③ 한방 치료 등 일부 치료법은 약관상 보상 제외일 수 있습니다.'
+      }
+    ]
+  }
+};
+
+function runDemo(symptom) {
+  const data = demoSymptoms[symptom];
+  if (!data) return;
+
+  document.getElementById('demo-placeholder').style.display = 'none';
+  const content = document.getElementById('demo-content');
+  content.classList.remove('visible');
+  content.innerHTML = '';
+
+  const header = document.createElement('div');
+  header.className = 'demo-result-header';
+  header.innerHTML = `<span class="demo-result-tag">분석 결과</span><span class="demo-result-name">${data.name}</span>`;
+  content.appendChild(header);
+
+  const summary = document.createElement('p');
+  summary.className = 'demo-result-summary';
+  summary.textContent = data.summary;
+  content.appendChild(summary);
+
+  const detail = document.createElement('div');
+  detail.className = 'ins-detail';
+
+  data.blocks.forEach(block => {
+    const blockEl = document.createElement('div');
+    blockEl.className = 'ins-block';
+    const iconSvg = block.icon.includes('M12') ?
+      `<svg class="ins-block-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${block.icon}"/></svg>` :
+      `<svg class="ins-block-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${block.icon}"/></svg>`;
+
+    blockEl.innerHTML = `
+      <div class="ins-block-row">${iconSvg}<div class="ins-block-title">${block.title}</div></div>
+      <div class="ins-block-content">${block.content}</div>
+    `;
+    detail.appendChild(blockEl);
+  });
+
+  content.appendChild(detail);
+  content.classList.add('visible');
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  initWorkflow();
+
+  const demoInput = document.getElementById('demo-input');
+  const demoExamples = document.getElementById('demo-examples');
+  const demoAnalyzeBtn = document.getElementById('demo-analyze');
+
+  function setDemoValue(val) {
+    demoInput.value = val;
+    demoInput.focus();
+  }
+
+  demoExamples.addEventListener('click', (e) => {
+    if (e.target.classList.contains('demo-example-btn')) {
+      setDemoValue(e.target.dataset.symptom);
+    }
+  });
+
+  demoAnalyzeBtn.addEventListener('click', () => {
+    const val = demoInput.value.trim();
+    if (!val) return;
+    const matched = Object.keys(demoSymptoms).find(k => k.includes(val) || val.includes(k));
+    if (matched) {
+      runDemo(matched);
+    } else {
+      runDemo(val);
+    }
+  });
+
+  demoInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      demoAnalyzeBtn.click();
+    }
+  });
+
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+});
+
+window.addEventListener('resize', () => {
+  if (document.getElementById('workflow-svg-stage')) {
+    initWorkflow();
+  }
+});
+</script>
 </body>
 </html>
-git practice
